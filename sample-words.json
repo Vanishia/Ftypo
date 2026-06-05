@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "words": [
+    { "word": "environment", "hint": "环境" },
+    { "word": "take off",    "hint": "起飞；脱下" },
+    { "word": "beautiful",   "hint": "美丽的" },
+    { "word": "necessary",   "hint": "必要的" },
+    { "word": "definitely",  "hint": "肯定地" },
+    { "word": "government",  "hint": "政府" },
+    { "word": "experience",  "hint": "经验；经历" },
+    { "word": "separate",    "hint": "分开的" },
+    { "word": "beginning",   "hint": "开始" },
+    { "word": "occasionally","hint": "偶尔地" }
+  ]
+}

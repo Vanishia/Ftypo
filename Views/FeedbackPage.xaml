@@ -1,0 +1,92 @@
+<Page x:Class="SpellingDrill.Views.FeedbackPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="{DynamicResource WrongFeedbackBg}"
+      PreviewKeyDown="Page_PreviewKeyDown"
+      Focusable="True">
+
+    <Grid Margin="24">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="650">
+            <TextBlock Text="✗ 拼写错误"
+                       FontSize="28" FontWeight="Bold"
+                       Foreground="{DynamicResource DiffErrorChar}"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,20" />
+
+            <!-- User input line -->
+            <StackPanel Margin="0,0,0,8">
+                <TextBlock Text="你的输入:"
+                           FontSize="14"
+                           Foreground="{DynamicResource Foreground}"
+                           Margin="0,0,0,4" />
+                <TextBlock x:Name="UserLineDisplay"
+                           FontFamily="Cascadia Mono, Consolas, monospace"
+                           FontSize="18"
+                           Foreground="{DynamicResource Foreground}"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- Answer line -->
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Text="正确答案:"
+                           FontSize="14"
+                           Foreground="{DynamicResource Foreground}"
+                           Margin="0,0,0,4" />
+                <TextBlock x:Name="AnswerLineDisplay"
+                           FontFamily="Cascadia Mono, Consolas, monospace"
+                           FontSize="18"
+                           Foreground="{DynamicResource Foreground}"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- Diff display — use RichTextBox for colored runs -->
+            <RichTextBox x:Name="UserDiffBox"
+                         FontFamily="Cascadia Mono, Consolas, monospace"
+                         FontSize="18"
+                         IsReadOnly="True"
+                         Focusable="False"
+                         BorderThickness="0"
+                         Background="Transparent"
+                         Margin="0,16,0,0"
+                         Height="40">
+                <RichTextBox.Resources>
+                    <Style TargetType="Paragraph">
+                        <Setter Property="Margin" Value="0" />
+                    </Style>
+                </RichTextBox.Resources>
+            </RichTextBox>
+
+            <RichTextBox x:Name="AnswerDiffBox"
+                         FontFamily="Cascadia Mono, Consolas, monospace"
+                         FontSize="18"
+                         IsReadOnly="True"
+                         Focusable="False"
+                         BorderThickness="0"
+                         Background="Transparent"
+                         Margin="0,8,0,0"
+                         Height="40">
+                <RichTextBox.Resources>
+                    <Style TargetType="Paragraph">
+                        <Setter Property="Margin" Value="0" />
+                    </Style>
+                </RichTextBox.Resources>
+            </RichTextBox>
+
+            <TextBlock Text="按 Enter 继续"
+                       FontSize="16"
+                       Foreground="{DynamicResource Foreground}"
+                       HorizontalAlignment="Center"
+                       Margin="0,24,0,12"
+                       Opacity="0.6" />
+
+            <Button Content="继续"
+                    Padding="20,8"
+                    HorizontalAlignment="Center"
+                    Background="{DynamicResource Accent}"
+                    Foreground="White"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Command="{Binding ContinueCommand}" />
+        </StackPanel>
+    </Grid>
+</Page>

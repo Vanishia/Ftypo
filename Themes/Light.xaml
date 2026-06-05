@@ -1,0 +1,32 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ── Surface colors ── -->
+    <SolidColorBrush x:Key="Background" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Surface" Color="#F5F5F5" />
+    <SolidColorBrush x:Key="Foreground" Color="#1A1A1A" />
+    <SolidColorBrush x:Key="InputBorder" Color="#CCCCCC" />
+    <SolidColorBrush x:Key="InputBackground" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Accent" Color="#0078D4" />
+
+    <!-- ── Mask colors ── -->
+    <SolidColorBrush x:Key="MaskLetterVisible" Color="#0078D4" />
+    <SolidColorBrush x:Key="MaskLetterHidden" Color="#999999" />
+
+    <!-- ── Progress bar ── -->
+    <SolidColorBrush x:Key="ProgressGreen" Color="#4CAF50" />
+    <SolidColorBrush x:Key="ProgressOrange" Color="#FF9800" />
+    <SolidColorBrush x:Key="ProgressGray" Color="#E0E0E0" />
+
+    <!-- ── Diff highlight ── -->
+    <SolidColorBrush x:Key="DiffCorrectChar" Color="#1B5E20" />
+    <SolidColorBrush x:Key="DiffErrorChar" Color="#B71C1C" />
+    <SolidColorBrush x:Key="DiffErrorBg" Color="#FFEBEE" />
+    <SolidColorBrush x:Key="DiffMissingChar" Color="#E65100" />
+    <SolidColorBrush x:Key="DiffMissingUnderline" Color="#E65100" />
+
+    <!-- ── Feedback page ── -->
+    <SolidColorBrush x:Key="CorrectFeedbackBg" Color="#E8F5E9" />
+    <SolidColorBrush x:Key="WrongFeedbackBg" Color="#FFF3E0" />
+
+</ResourceDictionary>

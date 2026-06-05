@@ -1,0 +1,11 @@
+<Application x:Class="SpellingDrill.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:SpellingDrill.Converters"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <converters:FractionToStarConverter x:Key="FractionToStar" />
+        <!-- Theme will be merged at startup in App.xaml.cs -->
+    </Application.Resources>
+</Application>

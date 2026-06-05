@@ -1,0 +1,152 @@
+<Page x:Class="SpellingDrill.Views.ImportPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="{DynamicResource Background}">
+
+    <Grid Margin="24">
+        <DockPanel LastChildFill="True">
+            <Button DockPanel.Dock="Top"
+                    Content="← 返回"
+                    HorizontalAlignment="Left"
+                    FontSize="14"
+                    Padding="12,6"
+                    Margin="0,0,0,16"
+                    Background="Transparent"
+                    Foreground="{DynamicResource Accent}"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Command="{Binding GoBackCommand}" />
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel VerticalAlignment="Top" HorizontalAlignment="Center" Width="560">
+            <TextBlock Text="导入词条"
+                       FontSize="28" FontWeight="Bold"
+                       Foreground="{DynamicResource Foreground}"
+                       Margin="0,0,0,16" />
+
+            <TextBlock Text="可以继续选择 JSON 文件，也可以直接把 JSON 文本粘贴到下面的输入框里。"
+                       Foreground="{DynamicResource Foreground}"
+                       TextWrapping="Wrap"
+                       Margin="0,0,0,12" />
+
+            <StackPanel Orientation="Horizontal">
+                <Button Content="选择 JSON 文件..."
+                        FontSize="14"
+                        Padding="16,8"
+                        Margin="0,0,12,0"
+                        Background="{DynamicResource Accent}"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Command="{Binding SelectFileCommand}" />
+                <Button Content="解析粘贴内容"
+                        FontSize="14"
+                        Padding="16,8"
+                        Background="{DynamicResource Surface}"
+                        Foreground="{DynamicResource Foreground}"
+                        BorderBrush="{DynamicResource InputBorder}"
+                        BorderThickness="1"
+                        Cursor="Hand"
+                        Command="{Binding ParsePastedJsonCommand}" />
+            </StackPanel>
+
+            <TextBlock Text="{Binding SelectedFilePath}"
+                       Foreground="{DynamicResource Foreground}"
+                       TextWrapping="Wrap"
+                       Margin="0,8,0,0"
+                       FontSize="12" />
+
+            <TextBlock Text="直接粘贴 JSON 文本"
+                       Foreground="{DynamicResource Foreground}"
+                       FontWeight="Bold"
+                       Margin="0,16,0,8" />
+
+            <TextBox Text="{Binding JsonText, UpdateSourceTrigger=PropertyChanged}"
+                     AcceptsReturn="True"
+                     VerticalScrollBarVisibility="Auto"
+                     HorizontalScrollBarVisibility="Auto"
+                     TextWrapping="NoWrap"
+                     Height="260"
+                     Padding="12"
+                     FontFamily="Cascadia Mono, Consolas, monospace"
+                     FontSize="13"
+                     Background="{DynamicResource InputBackground}"
+                     Foreground="{DynamicResource Foreground}"
+                     BorderBrush="{DynamicResource InputBorder}"
+                     BorderThickness="1" />
+
+            <!-- Status -->
+            <TextBlock Text="{Binding StatusText}"
+                       Foreground="{DynamicResource Foreground}"
+                       FontWeight="Bold"
+                       Margin="0,12,0,0"
+                       TextWrapping="Wrap" />
+
+            <!-- Stats -->
+            <StackPanel Margin="0,12,0,0"
+                        Visibility="{Binding HasData, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Foreground="{DynamicResource ProgressGreen}">
+                    <Run Text="新增: " /><Run Text="{Binding NewCount}" FontWeight="Bold" />
+                </TextBlock>
+                <TextBlock Foreground="{DynamicResource ProgressOrange}" Margin="0,4,0,0">
+                    <Run Text="冲突: " /><Run Text="{Binding ConflictCount}" FontWeight="Bold" />
+                </TextBlock>
+            </StackPanel>
+
+            <Button Content="导入新增词条"
+                    Margin="0,16,0,0"
+                    Padding="16,8"
+                    Background="{DynamicResource Accent}"
+                    Foreground="White"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Visibility="{Binding HasData, Converter={StaticResource BoolToVisibility}}"
+                    Command="{Binding SkipConflictsCommand}" />
+
+            <!-- Conflict actions -->
+            <StackPanel Margin="0,12,0,0" Orientation="Horizontal"
+                        Visibility="{Binding HasConflicts, Converter={StaticResource BoolToVisibility}}">
+                <Button Content="跳过冲突"
+                        Padding="16,8"
+                        Margin="0,0,12,0"
+                        Background="{DynamicResource ProgressGray}"
+                        Foreground="{DynamicResource Foreground}"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Command="{Binding SkipConflictsCommand}" />
+                <Button Content="覆盖导入"
+                        Padding="16,8"
+                        Background="{DynamicResource Accent}"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Command="{Binding OverwriteConflictsCommand}" />
+            </StackPanel>
+
+            <!-- Skipped reasons -->
+            <ItemsControl ItemsSource="{Binding SkippedReasons}"
+                          Margin="0,12,0,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}"
+                                   Foreground="{DynamicResource ProgressOrange}"
+                                   FontSize="12" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Button Content="← 返回设置"
+                    FontSize="14"
+                    Padding="16,8"
+                    Margin="0,24,0,0"
+                    Background="Transparent"
+                    Foreground="{DynamicResource Accent}"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Command="{Binding GoBackCommand}" />
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</Page>

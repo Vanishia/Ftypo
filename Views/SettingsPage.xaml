@@ -1,0 +1,110 @@
+<Page x:Class="SpellingDrill.Views.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="{DynamicResource Background}">
+
+    <Grid Margin="24">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel VerticalAlignment="Top" HorizontalAlignment="Center" Width="460">
+
+                <TextBlock Text="设置"
+                           FontSize="28" FontWeight="Bold"
+                           Foreground="{DynamicResource Foreground}"
+                           Margin="0,0,0,20" />
+
+                <!-- ── Import section ── -->
+                <Border Background="{DynamicResource Surface}"
+                        BorderBrush="{DynamicResource ProgressGray}"
+                        BorderThickness="1" CornerRadius="8" Padding="20"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="词库管理" FontSize="18" FontWeight="Bold"
+                                   Foreground="{DynamicResource Foreground}" Margin="0,0,0,8" />
+
+                        <TextBlock Text="从 JSON 文件导入单词。格式:"
+                                   Foreground="{DynamicResource ProgressGray}"
+                                   FontSize="13" Margin="0,0,0,6" />
+
+                        <Border Background="{DynamicResource Background}"
+                                BorderBrush="{DynamicResource ProgressGray}"
+                                BorderThickness="1" CornerRadius="4" Padding="10"
+                                Margin="0,0,0,10">
+                            <TextBlock FontFamily="Consolas" FontSize="12"
+                                       Foreground="{DynamicResource ProgressGreen}"
+                                       xml:space="preserve">{
+  "version": 1,
+  "words": [
+    { "word": "hello", "hint": "你好" },
+    { "word": "world", "hint": "世界" }
+  ]
+}</TextBlock>
+                        </Border>
+
+                        <Button Content="📥  导入词条 (JSON)"
+                                FontSize="15"
+                                Padding="20,10"
+                                Background="{DynamicResource Accent}"
+                                Foreground="White"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                Command="{Binding OpenImportCommand}">
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="6" />
+                                </Style>
+                            </Button.Resources>
+                        </Button>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── Usage guide ── -->
+                <Border Background="{DynamicResource Surface}"
+                        BorderBrush="{DynamicResource ProgressGray}"
+                        BorderThickness="1" CornerRadius="8" Padding="20"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="使用说明" FontSize="18" FontWeight="Bold"
+                                   Foreground="{DynamicResource Foreground}" Margin="0,0,0,8" />
+
+                        <TextBlock Foreground="{DynamicResource Foreground}"
+                                   FontSize="13" LineHeight="22" TextWrapping="Wrap">
+                            <Run FontWeight="Bold">1.</Run><Run> 首页点「开始练习」进入拼写训练</Run><LineBreak />
+                            <Run FontWeight="Bold">2.</Run><Run> 单词用下划线遮挡，输入完整拼写后按 Enter</Run><LineBreak />
+                            <Run FontWeight="Bold">3.</Run><Run> 答对出现下一个，答错显示对比反馈</Run><LineBreak />
+                            <Run FontWeight="Bold">4.</Run><Run> 按 Esc 跳过当前单词</Run><LineBreak />
+                            <Run FontWeight="Bold">5.</Run><Run> 系统自动安排复习：答对间隔翻倍，答错明天重来</Run><LineBreak />
+                            <Run FontWeight="Bold">6.</Run><Run> 每天打开程序，完成「今日待复习」即可</Run>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <!-- ── System info ── -->
+                <Border Background="{DynamicResource Surface}"
+                        BorderBrush="{DynamicResource ProgressGray}"
+                        BorderThickness="1" CornerRadius="8" Padding="20">
+                    <StackPanel>
+                        <TextBlock Text="系统信息" FontSize="18" FontWeight="Bold"
+                                   Foreground="{DynamicResource Foreground}" Margin="0,0,0,8" />
+
+                        <TextBlock Foreground="{DynamicResource ProgressGray}" FontSize="13" Margin="0,2,0,0">
+                            <Run Text="数据库: " /><Run Text="{Binding DbPath}" Foreground="{DynamicResource Foreground}" />
+                        </TextBlock>
+                        <TextBlock Foreground="{DynamicResource ProgressGray}" FontSize="13" Margin="0,2,0,0">
+                            <Run Text="版本: " /><Run Text="{Binding Version}" Foreground="{DynamicResource Foreground}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <Button Content="← 返回首页"
+                        FontSize="14"
+                        Padding="16,8"
+                        Margin="0,20,0,0"
+                        Background="Transparent"
+                        Foreground="{DynamicResource Accent}"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Command="{Binding GoBackCommand}" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

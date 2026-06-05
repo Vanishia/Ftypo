@@ -1,0 +1,35 @@
+# Secrets / config
+.env
+.env.*
+*.local
+secrets.json
+reasonix.toml
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+.vs/
+packages/
+*.nupkg
+
+# Build outputs
+published/
+publish/
+artifacts/
+TestResults/
+Debug/
+Release/
+
+# SQLite
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+
+# IDE / tooling
+.idea/

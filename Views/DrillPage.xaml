@@ -1,0 +1,68 @@
+<Page x:Class="SpellingDrill.Views.DrillPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="{DynamicResource Background}"
+      KeyDown="Page_KeyDown">
+
+    <Grid Margin="24">
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="600">
+
+            <!-- Hint -->
+            <TextBlock Text="{Binding Hint}"
+                       FontFamily="Segoe UI"
+                       FontSize="16"
+                       Foreground="{DynamicResource Foreground}"
+                       HorizontalAlignment="Center"
+                       TextWrapping="Wrap"
+                       Margin="0,0,0,20" />
+
+            <!-- Mask template — split into visible/hidden parts via code-behind or converter -->
+            <!-- For MVP: display full mask text with color coding done in code-behind -->
+            <TextBlock x:Name="MaskTextBlock"
+                       FontFamily="Cascadia Mono, Consolas, monospace"
+                       FontSize="24"
+                       Foreground="{DynamicResource MaskLetterVisible}"
+                       HorizontalAlignment="Center"
+                       TextWrapping="Wrap"
+                       Margin="0,0,0,16"
+                       Text="{Binding MaskText}" />
+
+            <!-- Input box — always focused -->
+            <TextBox x:Name="InputBox"
+                     FontSize="18"
+                     FontFamily="Segoe UI"
+                     Padding="8,6"
+                     Width="300"
+                     HorizontalAlignment="Center"
+                     Text="{Binding UserInput, UpdateSourceTrigger=PropertyChanged}"
+                     Background="{DynamicResource InputBackground}"
+                     Foreground="{DynamicResource Foreground}"
+                     BorderBrush="{DynamicResource InputBorder}"
+                     BorderThickness="1"
+                     IsEnabled="{Binding IsDrillActive}" />
+
+            <!-- Correct feedback flash -->
+            <TextBlock x:Name="CorrectFlash"
+                       Text="✓ 正确！"
+                       FontSize="20"
+                       FontWeight="Bold"
+                       Foreground="{DynamicResource ProgressGreen}"
+                       HorizontalAlignment="Center"
+                       Visibility="{Binding IsFeedbackVisible, Converter={StaticResource BoolToVisibility}}"
+                       Margin="0,12,0,0" />
+
+        </StackPanel>
+
+        <!-- Top progress bar (3-color) -->
+        <Grid Height="6" VerticalAlignment="Top" Margin="0,0,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{Binding GreenFraction, Converter={StaticResource FractionToStar}}" />
+                <ColumnDefinition Width="{Binding OrangeFraction, Converter={StaticResource FractionToStar}}" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Rectangle Grid.Column="0" Fill="{DynamicResource ProgressGreen}" />
+            <Rectangle Grid.Column="1" Fill="{DynamicResource ProgressOrange}" />
+            <Rectangle Grid.Column="2" Fill="{DynamicResource ProgressGray}" />
+        </Grid>
+    </Grid>
+</Page>
