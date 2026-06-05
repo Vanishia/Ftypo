@@ -13,6 +13,18 @@
                        HorizontalAlignment="Center"
                        Margin="0,0,0,20" />
 
+            <StackPanel Margin="0,0,0,16">
+                <TextBlock Text="提示:"
+                           FontSize="14"
+                           Foreground="{DynamicResource ProgressGray}"
+                           Margin="0,0,0,4" />
+                <TextBlock Text="{Binding Hint}"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource Foreground}"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+
             <!-- User input line -->
             <StackPanel Margin="0,0,0,8">
                 <TextBlock Text="你的输入:"
@@ -76,17 +88,36 @@
                        FontSize="16"
                        Foreground="{DynamicResource Foreground}"
                        HorizontalAlignment="Center"
-                       Margin="0,24,0,12"
+                       Margin="0,24,0,6"
                        Opacity="0.6" />
 
             <Button Content="继续"
-                    Padding="20,8"
                     HorizontalAlignment="Center"
-                    Background="{DynamicResource Accent}"
-                    Foreground="White"
+                    Background="Transparent"
+                    Foreground="{DynamicResource Accent}"
                     BorderThickness="0"
                     Cursor="Hand"
-                    Command="{Binding ContinueCommand}" />
+                    Command="{Binding ContinueCommand}"
+                    FontSize="16"
+                    FontWeight="SemiBold"
+                    Padding="4,2">
+                <Button.Style>
+                    <Style TargetType="Button">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="Button">
+                                    <TextBlock Text="{TemplateBinding Content}"
+                                               TextDecorations="Underline"
+                                               Foreground="{TemplateBinding Foreground}"
+                                               FontSize="{TemplateBinding FontSize}"
+                                               FontWeight="{TemplateBinding FontWeight}"
+                                               HorizontalAlignment="Center" />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Button.Style>
+            </Button>
         </StackPanel>
     </Grid>
 </Page>

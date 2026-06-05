@@ -68,20 +68,20 @@ public partial class MainWindow : Window
     {
         var drillVm = new DrillViewModel(queue);
         drillVm.NavigateToCompletion = () => NavigateToCompletion(queue);
-        drillVm.NavigateToFeedback = (normInput, normAnswer, inputLine, answerLine) =>
-            NavigateToFeedback(normInput, normAnswer, inputLine, answerLine, drillVm);
+        drillVm.NavigateToFeedback = (hint, normInput, normAnswer, inputLine, answerLine) =>
+            NavigateToFeedback(hint, normInput, normAnswer, inputLine, answerLine, drillVm);
 
         var page = new DrillPage { DataContext = drillVm };
         MainFrame.Navigate(page);
     }
 
     private void NavigateToFeedback(
-        string normInput, string normAnswer,
+        string hint, string normInput, string normAnswer,
         List<Services.DiffChar> inputLine, List<Services.DiffChar> answerLine,
         DrillViewModel drillVm)
     {
         var feedbackVm = new FeedbackViewModel();
-        feedbackVm.SetDiff(normInput, normAnswer, inputLine, answerLine);
+        feedbackVm.SetDiff(hint, normInput, normAnswer, inputLine, answerLine);
         feedbackVm.ContinueAction = () =>
         {
             drillVm.ContinueAfterAnswer();

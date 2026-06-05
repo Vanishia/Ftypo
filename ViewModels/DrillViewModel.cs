@@ -100,7 +100,7 @@ public partial class DrillViewModel : ObservableObject
         {
             // Wrong answer — navigate to full feedback page
             var (inputLine, answerLine) = JudgeService.Diff(normalizedInput, entry.Word.NormalizedWord);
-            NavigateToFeedback?.Invoke(normalizedInput, entry.Word.NormalizedWord, inputLine, answerLine);
+            NavigateToFeedback?.Invoke(entry.Word.Hint, normalizedInput, entry.Word.NormalizedWord, inputLine, answerLine);
         }
     }
 
@@ -147,5 +147,5 @@ public partial class DrillViewModel : ObservableObject
 
     // Navigation
     public Action? NavigateToCompletion;
-    public Action<string, string, List<DiffChar>, List<DiffChar>>? NavigateToFeedback;
+    public Action<string, string, string, List<DiffChar>, List<DiffChar>>? NavigateToFeedback;
 }

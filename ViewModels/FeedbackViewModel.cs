@@ -8,6 +8,9 @@ namespace SpellingDrill.ViewModels;
 public partial class FeedbackViewModel : ObservableObject
 {
     [ObservableProperty]
+    private string _hint = "";
+
+    [ObservableProperty]
     private string _userDisplayLine = "";
 
     [ObservableProperty]
@@ -19,9 +22,10 @@ public partial class FeedbackViewModel : ObservableObject
     [ObservableProperty]
     private ObservableCollection<DiffChar> _answerDiffChars = new();
 
-    public void SetDiff(string normInput, string normAnswer,
+    public void SetDiff(string hint, string normInput, string normAnswer,
         List<DiffChar> inputLine, List<DiffChar> answerLine)
     {
+        Hint = hint;
         UserDisplayLine = $"你的输入:  {normInput}";
         AnswerDisplayLine = $"正确答案:  {normAnswer}";
 
