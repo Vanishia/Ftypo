@@ -1,5 +1,7 @@
 # Ftypo MVP Plan
 
+详见mvp_roadmap.md
+
 ## 1. Objective
 
 Ftypo is a local Windows desktop app for English spelling drills. The MVP goal is to make one-person daily use stable enough: import a word list, practice due words, recover from interruption, and keep data local.

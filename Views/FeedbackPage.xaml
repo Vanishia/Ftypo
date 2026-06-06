@@ -84,40 +84,20 @@
                 </RichTextBox.Resources>
             </RichTextBox>
 
-            <TextBlock Text="按 Enter 继续"
-                       FontSize="16"
+            <TextBlock FontSize="16"
                        Foreground="{DynamicResource Foreground}"
                        HorizontalAlignment="Center"
                        Margin="0,24,0,6"
-                       Opacity="0.6" />
-
-            <Button Content="继续"
-                    HorizontalAlignment="Center"
-                    Background="Transparent"
-                    Foreground="{DynamicResource Accent}"
-                    BorderThickness="0"
-                    Cursor="Hand"
-                    Command="{Binding ContinueCommand}"
-                    FontSize="16"
-                    FontWeight="SemiBold"
-                    Padding="4,2">
-                <Button.Style>
-                    <Style TargetType="Button">
-                        <Setter Property="Template">
-                            <Setter.Value>
-                                <ControlTemplate TargetType="Button">
-                                    <TextBlock Text="{TemplateBinding Content}"
-                                               TextDecorations="Underline"
-                                               Foreground="{TemplateBinding Foreground}"
-                                               FontSize="{TemplateBinding FontSize}"
-                                               FontWeight="{TemplateBinding FontWeight}"
-                                               HorizontalAlignment="Center" />
-                                </ControlTemplate>
-                            </Setter.Value>
-                        </Setter>
-                    </Style>
-                </Button.Style>
-            </Button>
+                       Opacity="0.6">
+                <Run Text="按 Enter " />
+                <Hyperlink Command="{Binding ContinueCommand}"
+                           Cursor="Hand"
+                           Foreground="{DynamicResource Accent}"
+                           FontWeight="SemiBold"
+                           TextDecorations="Underline">
+                    <Run Text="继续" />
+                </Hyperlink>
+            </TextBlock>
         </StackPanel>
     </Grid>
 </Page>
