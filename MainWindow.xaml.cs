@@ -67,6 +67,7 @@ public partial class MainWindow : Window
     public void OnStartDrill(DrillQueueService queue)
     {
         var drillVm = new DrillViewModel(queue);
+        drillVm.NavigateHome = NavigateToHome;
         drillVm.NavigateToCompletion = () => NavigateToCompletion(queue);
         drillVm.NavigateToFeedback = (hint, normInput, normAnswer, inputLine, answerLine) =>
             NavigateToFeedback(hint, normInput, normAnswer, inputLine, answerLine, drillVm);

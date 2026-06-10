@@ -23,7 +23,7 @@ public partial class DrillPage : Page
         }
         else if (e.Key == Key.Escape)
         {
-            vm.SkipCommand.Execute(null);
+            vm.BackHomeCommand.Execute(null);
             e.Handled = true;
         }
     }

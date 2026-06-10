@@ -145,7 +145,14 @@ public partial class DrillViewModel : ObservableObject
         if (GrayFraction < 0) GrayFraction = 0;
     }
 
+    [RelayCommand]
+    private void BackHome()
+    {
+        NavigateHome?.Invoke();
+    }
+
     // Navigation
+    public Action? NavigateHome;
     public Action? NavigateToCompletion;
     public Action<string, string, string, List<DiffChar>, List<DiffChar>>? NavigateToFeedback;
 }
