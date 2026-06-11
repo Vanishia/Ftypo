@@ -226,13 +226,13 @@ public class DatabaseService
 
     private static Word ReadWord(SqliteDataReader r) => new()
     {
-        Id = r.GetString(0),
-        WordText = r.GetString(1),
-        Hint = r.GetString(2),
-        NormalizedWord = r.GetString(3),
-        IsArchived = Convert.ToInt32(r.GetValue(4)) != 0,
-        CreatedAt = r.GetString(5),
-        UpdatedAt = r.GetString(6),
+        Id = r.GetString(r.GetOrdinal("id")),
+        WordText = r.GetString(r.GetOrdinal("word")),
+        Hint = r.GetString(r.GetOrdinal("hint")),
+        NormalizedWord = r.GetString(r.GetOrdinal("normalized_word")),
+        IsArchived = Convert.ToInt32(r.GetValue(r.GetOrdinal("is_archived"))) != 0,
+        CreatedAt = r.GetString(r.GetOrdinal("created_at")),
+        UpdatedAt = r.GetString(r.GetOrdinal("updated_at")),
     };
 
     public void SetWordArchived(string wordId, bool isArchived, string today)
@@ -405,11 +405,7 @@ public class DatabaseService
             JOIN review_progress rp ON w.id = rp.word_id
             ORDER BY
                 w.is_archived ASC,
-                CASE
-                    WHEN w.is_archived = 0 AND rp.due_date <= @today THEN 0
-                    ELSE 1
-                END,
-                rp.due_date ASC,
+                w.created_at DESC,
                 w.word COLLATE NOCASE ASC";
         cmd.Parameters.AddWithValue("@today", SrsService.TodayString());
 
