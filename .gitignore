@@ -33,3 +33,4 @@ Release/
 
 # IDE / tooling
 .idea/
+.codegraph/
