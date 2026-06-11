@@ -28,5 +28,6 @@
     <!-- ── Feedback page ── -->
     <SolidColorBrush x:Key="CorrectFeedbackBg" Color="#1B3A1B" />
     <SolidColorBrush x:Key="WrongFeedbackBg" Color="#3E2723" />
+    <SolidColorBrush x:Key="FeedbackContinueLink" Color="#7FAFD8" />
 
 </ResourceDictionary>

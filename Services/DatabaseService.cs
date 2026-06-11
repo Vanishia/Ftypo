@@ -36,6 +36,7 @@ public class DatabaseService
         // Future migration loop
         int currentVersion = GetSchemaVersion(conn);
         if (currentVersion < 2) { MigrateV2(conn); SetSchemaVersion(conn, 2); }
+        if (currentVersion < 3) { MigrateV3(conn); SetSchemaVersion(conn, 3); }
         // if (currentVersion < 3) { MigrateV3(conn); SetSchemaVersion(conn, 3); }
     }
 
@@ -66,6 +67,7 @@ public class DatabaseService
                 word            TEXT NOT NULL,
                 hint            TEXT NOT NULL,
                 normalized_word TEXT NOT NULL,
+                is_archived     INTEGER NOT NULL DEFAULT 0,
                 created_at      TEXT NOT NULL,
                 updated_at      TEXT NOT NULL
             );
@@ -117,6 +119,30 @@ public class DatabaseService
         // Reserved for future schema changes (e.g. adding columns, indexes)
     }
 
+    private static void MigrateV3(SqliteConnection conn)
+    {
+        if (ColumnExists(conn, "words", "is_archived"))
+            return;
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "ALTER TABLE words ADD COLUMN is_archived INTEGER NOT NULL DEFAULT 0";
+        cmd.ExecuteNonQuery();
+    }
+
+    private static bool ColumnExists(SqliteConnection conn, string tableName, string columnName)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = $"PRAGMA table_info({tableName})";
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            if (string.Equals(reader.GetString(1), columnName, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
+
     // ── Word CRUD ────────────────────────────────────────────────────────────
 
     public void InsertWord(Word w)
@@ -125,12 +151,13 @@ public class DatabaseService
         conn.Open();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
-            INSERT INTO words (id, word, hint, normalized_word, created_at, updated_at)
-            VALUES (@id, @word, @hint, @nw, @ca, @ua)";
+            INSERT INTO words (id, word, hint, normalized_word, is_archived, created_at, updated_at)
+            VALUES (@id, @word, @hint, @nw, @ia, @ca, @ua)";
         cmd.Parameters.AddWithValue("@id", w.Id);
         cmd.Parameters.AddWithValue("@word", w.WordText);
         cmd.Parameters.AddWithValue("@hint", w.Hint);
         cmd.Parameters.AddWithValue("@nw", w.NormalizedWord);
+        cmd.Parameters.AddWithValue("@ia", w.IsArchived);
         cmd.Parameters.AddWithValue("@ca", w.CreatedAt);
         cmd.Parameters.AddWithValue("@ua", w.UpdatedAt);
         cmd.ExecuteNonQuery();
@@ -143,11 +170,12 @@ public class DatabaseService
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
             UPDATE words
-            SET word = @word, hint = @hint, normalized_word = @nw, updated_at = @ua
+            SET word = @word, hint = @hint, normalized_word = @nw, is_archived = @ia, updated_at = @ua
             WHERE id = @id";
         cmd.Parameters.AddWithValue("@word", w.WordText);
         cmd.Parameters.AddWithValue("@hint", w.Hint);
         cmd.Parameters.AddWithValue("@nw", w.NormalizedWord);
+        cmd.Parameters.AddWithValue("@ia", w.IsArchived);
         cmd.Parameters.AddWithValue("@ua", w.UpdatedAt);
         cmd.Parameters.AddWithValue("@id", w.Id);
         cmd.ExecuteNonQuery();
@@ -202,9 +230,53 @@ public class DatabaseService
         WordText = r.GetString(1),
         Hint = r.GetString(2),
         NormalizedWord = r.GetString(3),
-        CreatedAt = r.GetString(4),
-        UpdatedAt = r.GetString(5),
+        IsArchived = Convert.ToInt32(r.GetValue(4)) != 0,
+        CreatedAt = r.GetString(5),
+        UpdatedAt = r.GetString(6),
     };
+
+    public void SetWordArchived(string wordId, bool isArchived, string today)
+    {
+        using var conn = new SqliteConnection(_connectionString);
+        conn.Open();
+        using var tx = conn.BeginTransaction();
+
+        using (var updateWordCmd = conn.CreateCommand())
+        {
+            updateWordCmd.Transaction = tx;
+            updateWordCmd.CommandText = @"
+                UPDATE words
+                SET is_archived = @ia, updated_at = @ua
+                WHERE id = @id";
+            updateWordCmd.Parameters.AddWithValue("@ia", isArchived);
+            updateWordCmd.Parameters.AddWithValue("@ua", DateTime.Now.ToString("O"));
+            updateWordCmd.Parameters.AddWithValue("@id", wordId);
+            updateWordCmd.ExecuteNonQuery();
+        }
+
+        using (var deleteStatesCmd = conn.CreateCommand())
+        {
+            deleteStatesCmd.Transaction = tx;
+            deleteStatesCmd.CommandText = "DELETE FROM session_states WHERE word_id = @wid";
+            deleteStatesCmd.Parameters.AddWithValue("@wid", wordId);
+            deleteStatesCmd.ExecuteNonQuery();
+        }
+
+        if (!isArchived)
+        {
+            using var restoreProgressCmd = conn.CreateCommand();
+            restoreProgressCmd.Transaction = tx;
+            restoreProgressCmd.CommandText = @"
+                UPDATE review_progress
+                SET due_date = @today, priority = 0
+                WHERE word_id = @wid";
+            restoreProgressCmd.Parameters.AddWithValue("@today", today);
+            restoreProgressCmd.Parameters.AddWithValue("@wid", wordId);
+            restoreProgressCmd.ExecuteNonQuery();
+        }
+
+        tx.Commit();
+    }
 
     // ── ReviewProgress CRUD ──────────────────────────────────────────────────
 
@@ -285,7 +357,8 @@ public class DatabaseService
             SELECT w.*, rp.*
             FROM words w
             JOIN review_progress rp ON w.id = rp.word_id
-            WHERE rp.due_date <= @today
+            WHERE w.is_archived = 0
+              AND rp.due_date <= @today
               {excludeClause}
             ORDER BY
                 CASE
@@ -301,18 +374,60 @@ public class DatabaseService
         while (reader.Read())
         {
             var word = ReadWord(reader);
-            // review_progress columns start at offset 6 (after words' 6 columns)
+            // review_progress columns start at offset 7 (after words' 7 columns)
             var rp = new ReviewProgress
             {
-                WordId = reader.GetString(6),
-                IntervalDays = reader.GetInt32(7),
-                DueDate = reader.GetString(8),
-                Priority = reader.GetInt32(9),
-                LastResult = reader.IsDBNull(10) ? null : reader.GetString(10),
-                LastReviewedAt = reader.IsDBNull(11) ? null : reader.GetString(11),
-                TotalReviews = reader.GetInt32(12),
-                TotalCorrect = reader.GetInt32(13),
-                TotalWrong = reader.GetInt32(14),
+                WordId = reader.GetString(7),
+                IntervalDays = reader.GetInt32(8),
+                DueDate = reader.GetString(9),
+                Priority = reader.GetInt32(10),
+                LastResult = reader.IsDBNull(11) ? null : reader.GetString(11),
+                LastReviewedAt = reader.IsDBNull(12) ? null : reader.GetString(12),
+                TotalReviews = reader.GetInt32(13),
+                TotalCorrect = reader.GetInt32(14),
+                TotalWrong = reader.GetInt32(15),
+            };
+            list.Add((word, rp));
+        }
+
+        return list;
+    }
+
+    public List<(Word Word, ReviewProgress Progress)> GetAllWordsWithProgress()
+    {
+        var list = new List<(Word, ReviewProgress)>();
+        using var conn = new SqliteConnection(_connectionString);
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            SELECT w.*, rp.*
+            FROM words w
+            JOIN review_progress rp ON w.id = rp.word_id
+            ORDER BY
+                w.is_archived ASC,
+                CASE
+                    WHEN w.is_archived = 0 AND rp.due_date <= @today THEN 0
+                    ELSE 1
+                END,
+                rp.due_date ASC,
+                w.word COLLATE NOCASE ASC";
+        cmd.Parameters.AddWithValue("@today", SrsService.TodayString());
+
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            var word = ReadWord(reader);
+            var rp = new ReviewProgress
+            {
+                WordId = reader.GetString(7),
+                IntervalDays = reader.GetInt32(8),
+                DueDate = reader.GetString(9),
+                Priority = reader.GetInt32(10),
+                LastResult = reader.IsDBNull(11) ? null : reader.GetString(11),
+                LastReviewedAt = reader.IsDBNull(12) ? null : reader.GetString(12),
+                TotalReviews = reader.GetInt32(13),
+                TotalCorrect = reader.GetInt32(14),
+                TotalWrong = reader.GetInt32(15),
             };
             list.Add((word, rp));
         }
@@ -431,6 +546,17 @@ public class DatabaseService
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "DELETE FROM session_states WHERE session_date < @bd";
         cmd.Parameters.AddWithValue("@bd", beforeDate);
+        cmd.ExecuteNonQuery();
+    }
+
+    public void DeleteSessionState(string sessionId, string wordId)
+    {
+        using var conn = new SqliteConnection(_connectionString);
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "DELETE FROM session_states WHERE session_id = @sid AND word_id = @wid";
+        cmd.Parameters.AddWithValue("@sid", sessionId);
+        cmd.Parameters.AddWithValue("@wid", wordId);
         cmd.ExecuteNonQuery();
     }
 

@@ -77,15 +77,50 @@ public class DrillQueueService
     {
         var states = _db.GetSessionStates(_sessionId, _today);
         _queue = new List<QueueEntry>(states.Count);
-        _initialQueueSize = states.Count;
+        var knownWordIds = new HashSet<string>(StringComparer.Ordinal);
 
         for (int i = 0; i < states.Count; i++)
         {
             var ss = states[i];
-            var word = _db.GetWordById(ss.WordId)!;
-            var rp = _db.GetReviewProgress(ss.WordId)!;
+            var word = _db.GetWordById(ss.WordId);
+            var rp = _db.GetReviewProgress(ss.WordId);
+            if (word is null || rp is null || word.IsArchived)
+            {
+                _db.DeleteSessionState(_sessionId, ss.WordId);
+                continue;
+            }
+
+            _queue.Add(new QueueEntry(word, rp, ss));
+            knownWordIds.Add(ss.WordId);
+        }
+
+        var dueWords = _db.GetDueWordsForToday(_today, _sessionId);
+        for (int i = 0; i < dueWords.Count; i++)
+        {
+            var (word, rp) = dueWords[i];
+            if (!knownWordIds.Add(word.Id))
+                continue;
+
+            var ss = new SessionState
+            {
+                SessionId = _sessionId,
+                SessionDate = _today,
+                WordId = word.Id,
+                HadWrongToday = 0,
+                CleanCorrectStreakToday = 0,
+                PostErrorCorrectCount = 0,
+                TimesShownToday = 0,
+                IsCompletedToday = 0,
+                CurrentMaskSeed = _rng.Next(),
+                QueuePosition = _queue.Count,
+                CreatedAt = DateTime.Now.ToString("O"),
+            };
+            _db.InsertSessionState(ss);
             _queue.Add(new QueueEntry(word, rp, ss));
         }
+
+        RenumberPositions();
+        _initialQueueSize = _queue.Count;
 
         // Position currentIndex at first non-completed word
         _currentIndex = 0;

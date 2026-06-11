@@ -38,9 +38,19 @@ public partial class MainWindow : Window
         homeVm.NavigateToDrillPage = OnStartDrill;
         homeVm.NavigateToSettingsPage = NavigateToSettings;
         homeVm.NavigateToImportPage = () => NavigateToImport(NavigateToHome);
+        homeVm.NavigateToWordListPage = NavigateToWordList;
         homeVm.RefreshCount();
 
         var page = new HomePage { DataContext = homeVm };
+        MainFrame.Navigate(page);
+    }
+
+    private void NavigateToWordList()
+    {
+        var wordListVm = new WordListViewModel(App.DbService);
+        wordListVm.NavigateBack = NavigateToHome;
+
+        var page = new WordListPage { DataContext = wordListVm };
         MainFrame.Navigate(page);
     }
 

@@ -128,12 +128,30 @@
                                                Text="{Binding Incoming.Hint}"
                                                TextWrapping="Wrap" />
                                     <Separator Margin="0,6" />
-                                    <TextBlock FontSize="13"
-                                               Foreground="{DynamicResource ProgressOrange}">
-                                        <Run Text="已有: " FontWeight="Bold" />
-                                        <Run Text="{Binding Existing.WordText}"
-                                             FontFamily="Cascadia Mono, Consolas, monospace" />
-                                    </TextBlock>
+                                    <WrapPanel>
+                                        <TextBlock FontSize="13"
+                                                   Foreground="{DynamicResource ProgressOrange}">
+                                            <Run Text="已有: " FontWeight="Bold" />
+                                            <Run Text="{Binding Existing.WordText}"
+                                                 FontFamily="Cascadia Mono, Consolas, monospace" />
+                                        </TextBlock>
+                                        <TextBlock Text="（已归档）"
+                                                   Margin="6,1,0,0"
+                                                   FontSize="12"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource ProgressOrange}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Existing.IsArchived}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </WrapPanel>
                                     <TextBlock FontSize="12"
                                                Foreground="{DynamicResource ProgressOrange}"
                                                Margin="0,2,0,0"

@@ -11,25 +11,44 @@
     </Page.Resources>
 
     <Grid>
-        <!-- Top bar: gear icon (always visible) -->
-        <Button Content="&#x2699;  设置"
-                FontSize="15"
-                FontFamily="Segoe UI"
-                HorizontalAlignment="Right" VerticalAlignment="Top"
-                Margin="16,12"
-                Padding="10,6"
-                Background="Transparent"
-                BorderBrush="{DynamicResource ProgressGray}"
-                BorderThickness="1"
-                Foreground="{DynamicResource Foreground}"
-                Cursor="Hand"
-                Command="{Binding OpenSettingsCommand}">
-            <Button.Resources>
-                <Style TargetType="Border">
-                    <Setter Property="CornerRadius" Value="6" />
-                </Style>
-            </Button.Resources>
-        </Button>
+        <Grid HorizontalAlignment="Stretch"
+              VerticalAlignment="Top"
+              Margin="16,12">
+            <Button Content="词表"
+                    FontSize="15"
+                    HorizontalAlignment="Left"
+                    Padding="12,6"
+                    Background="Transparent"
+                    BorderBrush="{DynamicResource ProgressGray}"
+                    BorderThickness="1"
+                    Foreground="{DynamicResource Foreground}"
+                    Cursor="Hand"
+                    Command="{Binding OpenWordListCommand}">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="6" />
+                    </Style>
+                </Button.Resources>
+            </Button>
+
+            <Button Content="&#x2699;  设置"
+                    FontSize="15"
+                    FontFamily="Segoe UI"
+                    HorizontalAlignment="Right"
+                    Padding="10,6"
+                    Background="Transparent"
+                    BorderBrush="{DynamicResource ProgressGray}"
+                    BorderThickness="1"
+                    Foreground="{DynamicResource Foreground}"
+                    Cursor="Hand"
+                    Command="{Binding OpenSettingsCommand}">
+                <Button.Resources>
+                    <Style TargetType="Border">
+                        <Setter Property="CornerRadius" Value="6" />
+                    </Style>
+                </Button.Resources>
+            </Button>
+        </Grid>
 
         <!-- ── Empty state: no words in DB ── -->
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"

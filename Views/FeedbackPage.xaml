@@ -89,10 +89,10 @@
                        HorizontalAlignment="Center"
                        Margin="0,24,0,6"
                        Opacity="0.6">
-                <Run Text="按 Enter " />
+                <Run Text="按 Enter" />
                 <Hyperlink Command="{Binding ContinueCommand}"
                            Cursor="Hand"
-                           Foreground="{DynamicResource Accent}"
+                           Foreground="{DynamicResource FeedbackContinueLink}"
                            FontWeight="SemiBold"
                            TextDecorations="Underline">
                     <Run Text="继续" />

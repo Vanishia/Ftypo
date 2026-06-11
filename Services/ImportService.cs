@@ -191,9 +191,13 @@ public class ImportService
             {
                 var incoming = conflict.Incoming;
                 incoming.Id = conflict.Existing.Id; // keep same ID
+                incoming.IsArchived = false;
                 incoming.CreatedAt = conflict.Existing.CreatedAt; // preserve original created
                 incoming.UpdatedAt = DateTime.Now.ToString("O");
                 _db.UpdateWord(incoming);
+                if (conflict.Existing.IsArchived)
+                    _db.SetWordArchived(incoming.Id, false, SrsService.TodayString());
+
                 // review_progress is NOT reset (§FR-IMP-4)
                 overwriteCount++;
             }

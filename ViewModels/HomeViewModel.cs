@@ -66,6 +66,12 @@ public partial class HomeViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void OpenWordList()
+    {
+        NavigateToWordListPage?.Invoke();
+    }
+
+    [RelayCommand]
     private void OpenImport()
     {
         NavigateToImportPage?.Invoke();
@@ -75,4 +81,5 @@ public partial class HomeViewModel : ObservableObject
     public Action<DrillQueueService>? NavigateToDrillPage;
     public Action? NavigateToSettingsPage;
     public Action? NavigateToImportPage;
+    public Action? NavigateToWordListPage;
 }
