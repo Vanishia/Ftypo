@@ -3,9 +3,97 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       Background="{DynamicResource Background}">
 
+    <Page.Resources>
+        <Style x:Key="QueueToggleButtonBase" TargetType="Button">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Background" Value="{DynamicResource Surface}" />
+            <Setter Property="Foreground" Value="{DynamicResource Foreground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorder}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+    </Page.Resources>
+
     <Grid Margin="24">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel VerticalAlignment="Top" HorizontalAlignment="Center" Width="460">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,16">
+            <Button Content="← 返回首页"
+                    HorizontalAlignment="Left"
+                    FontSize="14"
+                    Padding="12,6"
+                    Background="Transparent"
+                    Foreground="{DynamicResource Accent}"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Command="{Binding GoBackCommand}" />
+
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center">
+                <TextBlock Text="练习顺序"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource SecondaryForeground}"
+                           FontSize="13"
+                           Margin="0,0,8,0" />
+                <Border Background="{DynamicResource Surface}"
+                        BorderBrush="{DynamicResource InputBorder}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="2">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="复习优先"
+                                Command="{Binding UseReviewFirstCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource QueueToggleButtonBase}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsReviewFirstSelected}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource Accent}" />
+                                            <Setter Property="Foreground" Value="White" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="4" />
+                                </Style>
+                            </Button.Resources>
+                        </Button>
+                        <Button Content="新词优先"
+                                Margin="4,0,0,0"
+                                Command="{Binding UseNewFirstCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource QueueToggleButtonBase}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsNewFirstSelected}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource Accent}" />
+                                            <Setter Property="Foreground" Value="White" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <Button.Resources>
+                                <Style TargetType="Border">
+                                    <Setter Property="CornerRadius" Value="4" />
+                                </Style>
+                            </Button.Resources>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <StackPanel VerticalAlignment="Top" HorizontalAlignment="Center" Width="560">
 
                 <TextBlock Text="设置"
                            FontSize="28" FontWeight="Bold"
@@ -21,23 +109,50 @@
                         <TextBlock Text="词库管理" FontSize="18" FontWeight="Bold"
                                    Foreground="{DynamicResource Foreground}" Margin="0,0,0,8" />
 
-                        <TextBlock Text="从 JSON 文件导入单词。格式:"
-                                   Foreground="{DynamicResource ProgressGray}"
-                                   FontSize="13" Margin="0,0,0,6" />
+                        <Grid Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="从 JSON 文件导入单词。格式:"
+                                       Foreground="{DynamicResource SecondaryForeground}"
+                                       VerticalAlignment="Center"
+                                       FontSize="13" />
+                            <Button Grid.Column="1"
+                                    Content="复制示例"
+                                    FontSize="12"
+                                    Padding="10,4"
+                                    Background="{DynamicResource Background}"
+                                    Foreground="{DynamicResource Foreground}"
+                                    BorderBrush="{DynamicResource InputBorder}"
+                                    BorderThickness="1"
+                                    Cursor="Hand"
+                                    Command="{Binding CopyJsonSampleCommand}">
+                                <Button.Resources>
+                                    <Style TargetType="Border">
+                                        <Setter Property="CornerRadius" Value="4" />
+                                    </Style>
+                                </Button.Resources>
+                            </Button>
+                        </Grid>
 
                         <Border Background="{DynamicResource Background}"
                                 BorderBrush="{DynamicResource ProgressGray}"
-                                BorderThickness="1" CornerRadius="4" Padding="10"
+                                BorderThickness="1" CornerRadius="4"
                                 Margin="0,0,0,10">
-                            <TextBlock FontFamily="Consolas" FontSize="12"
-                                       Foreground="{DynamicResource ProgressGreen}"
-                                       xml:space="preserve">{
-  "version": 1,
-  "words": [
-    { "word": "hello", "hint": "你好" },
-    { "word": "world", "hint": "世界" }
-  ]
-}</TextBlock>
+                            <TextBox Text="{Binding JsonSampleText}"
+                                     IsReadOnly="True"
+                                     AcceptsReturn="True"
+                                     TextWrapping="NoWrap"
+                                     VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Auto"
+                                     BorderThickness="0"
+                                     Padding="10"
+                                     MinHeight="148"
+                                     FontFamily="Consolas"
+                                     FontSize="12"
+                                     Background="{DynamicResource Background}"
+                                     Foreground="{DynamicResource ProgressGreen}" />
                         </Border>
 
                         <Button Content="📥  导入词条 (JSON)"
@@ -86,24 +201,14 @@
                         <TextBlock Text="系统信息" FontSize="18" FontWeight="Bold"
                                    Foreground="{DynamicResource Foreground}" Margin="0,0,0,8" />
 
-                        <TextBlock Foreground="{DynamicResource ProgressGray}" FontSize="13" Margin="0,2,0,0">
+                        <TextBlock Foreground="{DynamicResource SecondaryForeground}" FontSize="13" Margin="0,2,0,0">
                             <Run Text="数据库: " /><Run Text="{Binding DbPath}" Foreground="{DynamicResource Foreground}" />
                         </TextBlock>
-                        <TextBlock Foreground="{DynamicResource ProgressGray}" FontSize="13" Margin="0,2,0,0">
+                        <TextBlock Foreground="{DynamicResource SecondaryForeground}" FontSize="13" Margin="0,2,0,0">
                             <Run Text="版本: " /><Run Text="{Binding Version}" Foreground="{DynamicResource Foreground}" />
                         </TextBlock>
                     </StackPanel>
                 </Border>
-
-                <Button Content="← 返回首页"
-                        FontSize="14"
-                        Padding="16,8"
-                        Margin="0,20,0,0"
-                        Background="Transparent"
-                        Foreground="{DynamicResource Accent}"
-                        BorderThickness="0"
-                        Cursor="Hand"
-                        Command="{Binding GoBackCommand}" />
             </StackPanel>
         </ScrollViewer>
     </Grid>

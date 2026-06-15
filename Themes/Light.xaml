@@ -5,6 +5,7 @@
     <SolidColorBrush x:Key="Background" Color="#FFFFFF" />
     <SolidColorBrush x:Key="Surface" Color="#F5F5F5" />
     <SolidColorBrush x:Key="Foreground" Color="#1A1A1A" />
+    <SolidColorBrush x:Key="SecondaryForeground" Color="#666666" />
     <SolidColorBrush x:Key="InputBorder" Color="#CCCCCC" />
     <SolidColorBrush x:Key="InputBackground" Color="#FFFFFF" />
     <SolidColorBrush x:Key="Accent" Color="#0078D4" />

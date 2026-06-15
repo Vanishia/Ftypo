@@ -34,7 +34,7 @@ public partial class MainWindow : Window
 
     public void NavigateToHome()
     {
-        var homeVm = new HomeViewModel(App.DbService, App.SessionService);
+        var homeVm = new HomeViewModel(App.DbService, App.SessionService, App.UserSettingsService);
         homeVm.NavigateToDrillPage = OnStartDrill;
         homeVm.NavigateToSettingsPage = NavigateToSettings;
         homeVm.NavigateToImportPage = () => NavigateToImport(NavigateToHome);
@@ -56,7 +56,7 @@ public partial class MainWindow : Window
 
     private void NavigateToSettings()
     {
-        var settingsVm = new SettingsViewModel();
+        var settingsVm = new SettingsViewModel(App.UserSettingsService, App.SessionService);
         settingsVm.NavigateToImportPage = () => NavigateToImport(NavigateToSettings);
         settingsVm.NavigateBack = NavigateToHome;
 

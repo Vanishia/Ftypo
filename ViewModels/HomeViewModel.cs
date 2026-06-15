@@ -8,6 +8,7 @@ public partial class HomeViewModel : ObservableObject
 {
     private readonly DatabaseService _db;
     private readonly SessionService _sessionService;
+    private readonly UserSettingsService _settings;
 
     [ObservableProperty]
     private int _todayReviewCount;
@@ -18,10 +19,14 @@ public partial class HomeViewModel : ObservableObject
     [ObservableProperty]
     private bool _hasWords;
 
-    public HomeViewModel(DatabaseService db, SessionService sessionService)
+    public HomeViewModel(
+        DatabaseService db,
+        SessionService sessionService,
+        UserSettingsService settings)
     {
         _db = db;
         _sessionService = sessionService;
+        _settings = settings;
         RefreshCount();
     }
 
@@ -42,13 +47,13 @@ public partial class HomeViewModel : ObservableObject
 
         if (existingId is not null)
         {
-            var q = new DrillQueueService(_db, existingId, today);
+            var q = new DrillQueueService(_db, existingId, today, _settings.QueueOrderPreference);
             q.RestoreFromSession();
             TodayReviewCount = q.QueueCount - q.CompletedCount;
         }
         else
         {
-            TodayReviewCount = _db.GetDueWordsForToday(today, null).Count;
+            TodayReviewCount = _db.GetDueWordsForToday(today, null, _settings.QueueOrderPreference).Count;
         }
     }
 

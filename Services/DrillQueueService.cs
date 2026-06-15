@@ -11,17 +11,24 @@ public class DrillQueueService
     private readonly DatabaseService _db;
     private readonly string _sessionId;
     private readonly string _today;
+    private readonly QueueOrderPreference _orderPreference;
 
     private List<QueueEntry> _queue = new();
     private int _currentIndex = 0;
     private int _initialQueueSize = 0;
+    private bool _currentEntryWasReinserted;
     private readonly Random _rng = new();
 
-    public DrillQueueService(DatabaseService db, string sessionId, string today)
+    public DrillQueueService(
+        DatabaseService db,
+        string sessionId,
+        string today,
+        QueueOrderPreference orderPreference)
     {
         _db = db;
         _sessionId = sessionId;
         _today = today;
+        _orderPreference = orderPreference;
     }
 
     // ── Properties for ViewModel ─────────────────────────────────────────────
@@ -43,7 +50,7 @@ public class DrillQueueService
     /// </summary>
     public void BuildInitialQueue()
     {
-        var dueWords = _db.GetDueWordsForToday(_today, null);
+        var dueWords = _db.GetDueWordsForToday(_today, null, _orderPreference);
         _queue = new List<QueueEntry>(dueWords.Count);
         _initialQueueSize = dueWords.Count;
 
@@ -94,7 +101,7 @@ public class DrillQueueService
             knownWordIds.Add(ss.WordId);
         }
 
-        var dueWords = _db.GetDueWordsForToday(_today, _sessionId);
+        var dueWords = _db.GetDueWordsForToday(_today, _sessionId, _orderPreference);
         for (int i = 0; i < dueWords.Count; i++)
         {
             var (word, rp) = dueWords[i];
@@ -124,8 +131,7 @@ public class DrillQueueService
 
         // Position currentIndex at first non-completed word
         _currentIndex = 0;
-        while (_currentIndex < _queue.Count && _queue[_currentIndex].State.IsCompletedToday == 1)
-            _currentIndex++;
+        SkipCompletedEntries();
     }
 
     // ── Queue access ─────────────────────────────────────────────────────────
@@ -232,13 +238,26 @@ public class DrillQueueService
     /// </summary>
     public void Advance()
     {
-        _currentIndex++;
+        if (_currentEntryWasReinserted)
+        {
+            _currentEntryWasReinserted = false;
+        }
+        else
+        {
+            _currentIndex++;
+        }
+
+        SkipCompletedEntries();
     }
 
     // ── Internal helpers ─────────────────────────────────────────────────────
 
     private void MarkCompleted(QueueEntry entry)
     {
+        _currentEntryWasReinserted = false;
+        if (entry.State.IsCompletedToday == 1)
+            return;
+
         entry.State.IsCompletedToday = 1;
 
         // Update review_progress (§5.5) — only once
@@ -275,7 +294,14 @@ public class DrillQueueService
 
         // Don't advance _currentIndex — the next word slides into current position
         // But we DO need to renumber queue_positions
+        _currentEntryWasReinserted = true;
         RenumberPositions();
+    }
+
+    private void SkipCompletedEntries()
+    {
+        while (_currentIndex < _queue.Count && _queue[_currentIndex].State.IsCompletedToday == 1)
+            _currentIndex++;
     }
 
     private void RenumberPositions()

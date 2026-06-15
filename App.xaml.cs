@@ -8,6 +8,7 @@ public partial class App : Application
     internal static DatabaseService DbService { get; private set; } = null!;
     internal static ThemeService ThemeService { get; private set; } = null!;
     internal static SessionService SessionService { get; private set; } = null!;
+    internal static UserSettingsService UserSettingsService { get; private set; } = null!;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -18,6 +19,7 @@ public partial class App : Application
             AppDomain.CurrentDomain.BaseDirectory, "spelling.db");
         DbService = new DatabaseService(dbPath);
         DbService.Initialize();
+        UserSettingsService = new UserSettingsService(DbService);
 
         // ── Initialize theme ──
         ThemeService = new ThemeService();
@@ -25,7 +27,7 @@ public partial class App : Application
         ThemeService.StartListening();
 
         // ── Initialize session service ──
-        SessionService = new SessionService(DbService);
+        SessionService = new SessionService(DbService, UserSettingsService);
     }
 
     protected override void OnExit(ExitEventArgs e)

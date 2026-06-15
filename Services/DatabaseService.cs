@@ -56,6 +56,27 @@ public class DatabaseService
         cmd.ExecuteNonQuery();
     }
 
+    public string? GetMetaValue(string key)
+    {
+        using var conn = new SqliteConnection(_connectionString);
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT value FROM meta WHERE key = @key";
+        cmd.Parameters.AddWithValue("@key", key);
+        return cmd.ExecuteScalar() as string;
+    }
+
+    public void SetMetaValue(string key, string value)
+    {
+        using var conn = new SqliteConnection(_connectionString);
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "INSERT OR REPLACE INTO meta (key, value) VALUES (@key, @value)";
+        cmd.Parameters.AddWithValue("@key", key);
+        cmd.Parameters.AddWithValue("@value", value);
+        cmd.ExecuteNonQuery();
+    }
+
     // ── V1 schema ────────────────────────────────────────────────────────────
 
     private static void CreateTablesV1(SqliteConnection conn)
@@ -339,7 +360,10 @@ public class DatabaseService
     /// Returns words + review_progress joined, ordered by the §5.7 priority,
     /// excluding those already completed in today's session.
     /// </summary>
-    public List<(Word Word, ReviewProgress Progress)> GetDueWordsForToday(string today, string? currentSessionId)
+    public List<(Word Word, ReviewProgress Progress)> GetDueWordsForToday(
+        string today,
+        string? currentSessionId,
+        QueueOrderPreference preference)
     {
         var list = new List<(Word, ReviewProgress)>();
         using var conn = new SqliteConnection(_connectionString);
@@ -353,6 +377,10 @@ public class DatabaseService
               )"
             : "";
 
+        string orderGroupSql = preference == QueueOrderPreference.NewFirst
+            ? "CASE WHEN rp.total_reviews = 0 THEN 0 ELSE 1 END"
+            : "CASE WHEN rp.total_reviews > 0 THEN 0 ELSE 1 END";
+
         cmd.CommandText = $@"
             SELECT w.*, rp.*
             FROM words w
@@ -361,12 +389,11 @@ public class DatabaseService
               AND rp.due_date <= @today
               {excludeClause}
             ORDER BY
-                CASE
-                    WHEN rp.priority = 1                THEN 0
-                    WHEN rp.total_reviews > 0           THEN 1
-                    ELSE                                     2
-                END,
-                rp.due_date ASC";
+                {orderGroupSql},
+                rp.priority DESC,
+                rp.due_date ASC,
+                w.created_at ASC,
+                w.word COLLATE NOCASE ASC";
 
         cmd.Parameters.AddWithValue("@today", today);
 
@@ -391,6 +418,75 @@ public class DatabaseService
         }
 
         return list;
+    }
+
+    public void ReorderUnseenPendingSessionStates(
+        string sessionId,
+        string today,
+        QueueOrderPreference preference)
+    {
+        var entries = new List<PendingQueueEntry>();
+        using var conn = new SqliteConnection(_connectionString);
+        conn.Open();
+
+        using (var selectCmd = conn.CreateCommand())
+        {
+            selectCmd.CommandText = @"
+                SELECT ss.word_id, ss.queue_position, rp.total_reviews, rp.priority,
+                       rp.due_date, w.created_at, w.word
+                FROM session_states ss
+                JOIN review_progress rp ON ss.word_id = rp.word_id
+                JOIN words w ON ss.word_id = w.id
+                WHERE ss.session_id = @sid
+                  AND ss.session_date = @today
+                  AND ss.is_completed_today = 0
+                  AND ss.times_shown_today = 0
+                  AND ss.had_wrong_today = 0
+                  AND w.is_archived = 0
+                ORDER BY ss.queue_position ASC";
+            selectCmd.Parameters.AddWithValue("@sid", sessionId);
+            selectCmd.Parameters.AddWithValue("@today", today);
+
+            using var reader = selectCmd.ExecuteReader();
+            while (reader.Read())
+            {
+                entries.Add(new PendingQueueEntry(
+                    reader.GetString(0),
+                    reader.GetInt32(1),
+                    reader.GetInt32(2),
+                    reader.GetInt32(3),
+                    reader.GetString(4),
+                    reader.GetString(5),
+                    reader.GetString(6)));
+            }
+        }
+
+        if (entries.Count <= 1)
+            return;
+
+        var targetPositions = entries
+            .Select(e => e.QueuePosition)
+            .Order()
+            .ToList();
+
+        var sortedEntries = SortPendingQueueEntries(entries, preference).ToList();
+
+        using var tx = conn.BeginTransaction();
+        for (int i = 0; i < sortedEntries.Count; i++)
+        {
+            using var updateCmd = conn.CreateCommand();
+            updateCmd.Transaction = tx;
+            updateCmd.CommandText = @"
+                UPDATE session_states
+                SET queue_position = @qp
+                WHERE session_id = @sid AND word_id = @wid";
+            updateCmd.Parameters.AddWithValue("@qp", targetPositions[i]);
+            updateCmd.Parameters.AddWithValue("@sid", sessionId);
+            updateCmd.Parameters.AddWithValue("@wid", sortedEntries[i].WordId);
+            updateCmd.ExecuteNonQuery();
+        }
+
+        tx.Commit();
     }
 
     public List<(Word Word, ReviewProgress Progress)> GetAllWordsWithProgress()
@@ -570,6 +666,36 @@ public class DatabaseService
         QueuePosition = r.GetInt32(9),
         CreatedAt = r.GetString(10),
     };
+
+    private static IEnumerable<PendingQueueEntry> SortPendingQueueEntries(
+        IEnumerable<PendingQueueEntry> entries,
+        QueueOrderPreference preference)
+    {
+        return entries
+            .OrderBy(e => GetQueueOrderGroup(e.TotalReviews, preference))
+            .ThenByDescending(e => e.Priority)
+            .ThenBy(e => e.DueDate, StringComparer.Ordinal)
+            .ThenBy(e => e.CreatedAt, StringComparer.Ordinal)
+            .ThenBy(e => e.WordText, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(e => e.QueuePosition);
+    }
+
+    private static int GetQueueOrderGroup(int totalReviews, QueueOrderPreference preference)
+    {
+        bool isNewWord = totalReviews == 0;
+        if (preference == QueueOrderPreference.NewFirst)
+            return isNewWord ? 0 : 1;
+        return isNewWord ? 1 : 0;
+    }
+
+    private sealed record PendingQueueEntry(
+        string WordId,
+        int QueuePosition,
+        int TotalReviews,
+        int Priority,
+        string DueDate,
+        string CreatedAt,
+        string WordText);
 
     // ── ReviewLog ────────────────────────────────────────────────────────────
 
