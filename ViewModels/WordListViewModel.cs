@@ -14,6 +14,7 @@ public partial class WordListViewModel : ObservableObject
     [ObservableProperty] private int _activeCount;
     [ObservableProperty] private int _archivedCount;
     [ObservableProperty] private int _dueTodayCount;
+    [ObservableProperty] private bool _showArchived;
 
     public ObservableCollection<WordListItemViewModel> Words { get; } = new();
 
@@ -25,22 +26,56 @@ public partial class WordListViewModel : ObservableObject
 
     private void LoadWords()
     {
-        var today = SrsService.TodayString();
-        var rows = _db.GetAllWordsWithProgress();
+        var rows = _db.GetAllWordsWithProgress(ShowArchived);
 
         Words.Clear();
         foreach (var (word, progress) in rows)
             Words.Add(new WordListItemViewModel(word, progress, ToggleArchive));
 
-        TotalCount = rows.Count;
-        ArchivedCount = rows.Count(x => x.Word.IsArchived);
-        ActiveCount = TotalCount - ArchivedCount;
-        DueTodayCount = rows.Count(x => !x.Word.IsArchived && string.CompareOrdinal(x.Progress.DueDate, today) <= 0);
+        RefreshCounts();
     }
 
     private void ToggleArchive(WordListItemViewModel item)
     {
-        _db.SetWordArchived(item.WordId, !item.IsArchived, SrsService.TodayString());
+        var today = SrsService.TodayString();
+        var nextIsArchived = !item.IsArchived;
+
+        _db.SetWordArchived(item.WordId, nextIsArchived, today);
+
+        if (nextIsArchived)
+        {
+            if (item.IsDueTodayWhenActive)
+                DueTodayCount--;
+
+            item.SetArchived(true, today);
+            ActiveCount--;
+            ArchivedCount++;
+
+            if (!ShowArchived)
+                Words.Remove(item);
+        }
+        else
+        {
+            item.SetArchived(false, today);
+            ActiveCount++;
+            ArchivedCount--;
+
+            if (item.IsDueTodayWhenActive)
+                DueTodayCount++;
+        }
+    }
+
+    private void RefreshCounts()
+    {
+        var summary = _db.GetWordListSummary(SrsService.TodayString());
+        TotalCount = summary.TotalCount;
+        ActiveCount = summary.ActiveCount;
+        ArchivedCount = summary.ArchivedCount;
+        DueTodayCount = summary.DueTodayCount;
+    }
+
+    partial void OnShowArchivedChanged(bool value)
+    {
         LoadWords();
     }
 
@@ -56,6 +91,8 @@ public partial class WordListViewModel : ObservableObject
 public partial class WordListItemViewModel : ObservableObject
 {
     private readonly Action<WordListItemViewModel> _toggleArchive;
+    private readonly Word _word;
+    private readonly ReviewProgress _progress;
 
     public string WordId { get; }
 
@@ -67,11 +104,14 @@ public partial class WordListItemViewModel : ObservableObject
     [ObservableProperty] private string _reviewStatsText;
 
     public string ArchiveButtonText => IsArchived ? "恢复" : "归档";
+    public bool IsDueTodayWhenActive => string.CompareOrdinal(_progress.DueDate, SrsService.TodayString()) <= 0;
 
     public IRelayCommand ToggleArchiveCommand { get; }
 
     public WordListItemViewModel(Word word, ReviewProgress progress, Action<WordListItemViewModel> toggleArchive)
     {
+        _word = word;
+        _progress = progress;
         WordId = word.Id;
         _wordText = word.WordText;
         _hint = word.Hint;
@@ -81,6 +121,21 @@ public partial class WordListItemViewModel : ObservableObject
         _reviewStatsText = $"复习 {progress.TotalReviews} 次  正确 {progress.TotalCorrect}  错误 {progress.TotalWrong}";
         _toggleArchive = toggleArchive;
         ToggleArchiveCommand = new RelayCommand(() => _toggleArchive(this));
+    }
+
+    public void SetArchived(bool isArchived, string today)
+    {
+        _word.IsArchived = isArchived;
+
+        if (!isArchived)
+        {
+            _progress.DueDate = today;
+            _progress.Priority = 0;
+        }
+
+        IsArchived = isArchived;
+        ScheduleText = BuildScheduleText(_word, _progress);
+        ProficiencyText = BuildProficiencyText(_word, _progress);
     }
 
     partial void OnIsArchivedChanged(bool value)

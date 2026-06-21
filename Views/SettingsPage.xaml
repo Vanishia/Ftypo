@@ -186,7 +186,7 @@
                             <Run FontWeight="Bold">1.</Run><Run> 首页点「开始练习」进入拼写训练</Run><LineBreak />
                             <Run FontWeight="Bold">2.</Run><Run> 单词用下划线遮挡，输入完整拼写后按 Enter</Run><LineBreak />
                             <Run FontWeight="Bold">3.</Run><Run> 答对出现下一个，答错显示对比反馈</Run><LineBreak />
-                            <Run FontWeight="Bold">4.</Run><Run> 按 Esc 跳过当前单词</Run><LineBreak />
+                            <Run FontWeight="Bold">4.</Run><Run> 按 Esc 回到主界面</Run><LineBreak />
                             <Run FontWeight="Bold">5.</Run><Run> 系统自动安排复习：答对间隔翻倍，答错明天重来</Run><LineBreak />
                             <Run FontWeight="Bold">6.</Run><Run> 每天打开程序，完成「今日待复习」即可</Run>
                         </TextBlock>

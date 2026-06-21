@@ -489,7 +489,7 @@ public class DatabaseService
         tx.Commit();
     }
 
-    public List<(Word Word, ReviewProgress Progress)> GetAllWordsWithProgress()
+    public List<(Word Word, ReviewProgress Progress)> GetAllWordsWithProgress(bool includeArchived)
     {
         var list = new List<(Word, ReviewProgress)>();
         using var conn = new SqliteConnection(_connectionString);
@@ -499,11 +499,11 @@ public class DatabaseService
             SELECT w.*, rp.*
             FROM words w
             JOIN review_progress rp ON w.id = rp.word_id
+            WHERE @includeArchived = 1 OR w.is_archived = 0
             ORDER BY
-                w.is_archived ASC,
                 w.created_at DESC,
                 w.word COLLATE NOCASE ASC";
-        cmd.Parameters.AddWithValue("@today", SrsService.TodayString());
+        cmd.Parameters.AddWithValue("@includeArchived", includeArchived ? 1 : 0);
 
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
@@ -525,6 +525,37 @@ public class DatabaseService
         }
 
         return list;
+    }
+
+    public (int TotalCount, int ActiveCount, int ArchivedCount, int DueTodayCount) GetWordListSummary(string today)
+    {
+        using var conn = new SqliteConnection(_connectionString);
+        conn.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            SELECT
+                COUNT(*) AS total_count,
+                SUM(CASE WHEN w.is_archived = 0 THEN 1 ELSE 0 END) AS active_count,
+                SUM(CASE WHEN w.is_archived = 1 THEN 1 ELSE 0 END) AS archived_count,
+                SUM(CASE WHEN w.is_archived = 0 AND rp.due_date <= @today THEN 1 ELSE 0 END) AS due_today_count
+            FROM words w
+            JOIN review_progress rp ON w.id = rp.word_id";
+        cmd.Parameters.AddWithValue("@today", today);
+
+        using var reader = cmd.ExecuteReader();
+        if (!reader.Read())
+            return (0, 0, 0, 0);
+
+        return (
+            ReadAggregateInt(reader, 0),
+            ReadAggregateInt(reader, 1),
+            ReadAggregateInt(reader, 2),
+            ReadAggregateInt(reader, 3));
+    }
+
+    private static int ReadAggregateInt(SqliteDataReader reader, int ordinal)
+    {
+        return reader.IsDBNull(ordinal) ? 0 : Convert.ToInt32(reader.GetValue(ordinal));
     }
 
     // ── SessionState CRUD ────────────────────────────────────────────────────

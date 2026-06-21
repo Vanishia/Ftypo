@@ -17,163 +17,202 @@
                     Cursor="Hand"
                     Command="{Binding GoBackCommand}" />
 
-            <ScrollViewer VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled">
-                <Grid Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
-                    <StackPanel MaxWidth="920" HorizontalAlignment="Stretch">
-                        <TextBlock Text="全部词表"
-                                   FontSize="28"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource Foreground}"
-                                   Margin="0,0,0,8" />
+            <Grid MaxWidth="920" HorizontalAlignment="Stretch">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-                        <WrapPanel Margin="0,0,0,16">
-                            <Border Margin="0,0,10,10"
-                                    Padding="10,6"
-                                    Background="{DynamicResource Surface}"
-                                    BorderBrush="{DynamicResource InputBorder}"
-                                    BorderThickness="1"
-                                    CornerRadius="16">
-                                <TextBlock Foreground="{DynamicResource Foreground}" FontSize="13">
-                                    <Run Text="总计 " />
-                                    <Run Text="{Binding TotalCount}" FontWeight="Bold" />
-                                    <Run Text=" 条" />
-                                </TextBlock>
-                            </Border>
-                            <Border Margin="0,0,10,10"
-                                    Padding="10,6"
-                                    Background="{DynamicResource Surface}"
-                                    BorderBrush="{DynamicResource InputBorder}"
-                                    BorderThickness="1"
-                                    CornerRadius="16">
-                                <TextBlock Foreground="{DynamicResource Foreground}" FontSize="13">
-                                    <Run Text="活跃 " />
-                                    <Run Text="{Binding ActiveCount}" FontWeight="Bold" />
-                                    <Run Text=" 条" />
-                                </TextBlock>
-                            </Border>
-                            <Border Margin="0,0,10,10"
-                                    Padding="10,6"
-                                    Background="{DynamicResource Surface}"
-                                    BorderBrush="{DynamicResource InputBorder}"
-                                    BorderThickness="1"
-                                    CornerRadius="16">
-                                <TextBlock Foreground="{DynamicResource Foreground}" FontSize="13">
-                                    <Run Text="已归档 " />
-                                    <Run Text="{Binding ArchivedCount}" FontWeight="Bold" />
-                                    <Run Text=" 条" />
-                                </TextBlock>
-                            </Border>
-                            <Border Margin="0,0,10,10"
-                                    Padding="10,6"
-                                    Background="{DynamicResource Surface}"
-                                    BorderBrush="{DynamicResource InputBorder}"
-                                    BorderThickness="1"
-                                    CornerRadius="16">
-                                <TextBlock Foreground="{DynamicResource Foreground}" FontSize="13">
-                                    <Run Text="今日到期 " />
-                                    <Run Text="{Binding DueTodayCount}" FontWeight="Bold" />
-                                    <Run Text=" 条" />
-                                </TextBlock>
-                            </Border>
-                        </WrapPanel>
+                <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                    <CheckBox DockPanel.Dock="Right"
+                              Content="显示已归档"
+                              IsChecked="{Binding ShowArchived, Mode=TwoWay}"
+                              VerticalAlignment="Center"
+                              Margin="16,6,0,0"
+                              Foreground="{DynamicResource Foreground}"
+                              Cursor="Hand" />
 
-                        <ItemsControl ItemsSource="{Binding Words}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Margin="0,0,0,12"
-                                            Padding="16"
+                    <TextBlock Text="全部词表"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource Foreground}" />
+                </DockPanel>
+
+                <WrapPanel Grid.Row="1" Margin="0,0,0,16">
+                    <Border Margin="0,0,10,10"
+                            Padding="10,6"
+                            Background="{DynamicResource Surface}"
+                            BorderBrush="{DynamicResource InputBorder}"
+                            BorderThickness="1"
+                            CornerRadius="16">
+                        <TextBlock Foreground="{DynamicResource Foreground}" FontSize="13">
+                            <Run Text="总计 " />
+                            <Run Text="{Binding TotalCount}" FontWeight="Bold" />
+                            <Run Text=" 条" />
+                        </TextBlock>
+                    </Border>
+                    <Border Margin="0,0,10,10"
+                            Padding="10,6"
+                            Background="{DynamicResource Surface}"
+                            BorderBrush="{DynamicResource InputBorder}"
+                            BorderThickness="1"
+                            CornerRadius="16">
+                        <TextBlock Foreground="{DynamicResource Foreground}" FontSize="13">
+                            <Run Text="活跃 " />
+                            <Run Text="{Binding ActiveCount}" FontWeight="Bold" />
+                            <Run Text=" 条" />
+                        </TextBlock>
+                    </Border>
+                    <Border Margin="0,0,10,10"
+                            Padding="10,6"
+                            Background="{DynamicResource Surface}"
+                            BorderBrush="{DynamicResource InputBorder}"
+                            BorderThickness="1"
+                            CornerRadius="16">
+                        <TextBlock Foreground="{DynamicResource Foreground}" FontSize="13">
+                            <Run Text="已归档 " />
+                            <Run Text="{Binding ArchivedCount}" FontWeight="Bold" />
+                            <Run Text=" 条" />
+                        </TextBlock>
+                    </Border>
+                    <Border Margin="0,0,10,10"
+                            Padding="10,6"
+                            Background="{DynamicResource Surface}"
+                            BorderBrush="{DynamicResource InputBorder}"
+                            BorderThickness="1"
+                            CornerRadius="16">
+                        <TextBlock Foreground="{DynamicResource Foreground}" FontSize="13">
+                            <Run Text="今日到期 " />
+                            <Run Text="{Binding DueTodayCount}" FontWeight="Bold" />
+                            <Run Text=" 条" />
+                        </TextBlock>
+                    </Border>
+                </WrapPanel>
+
+                <ListBox Grid.Row="2"
+                         ItemsSource="{Binding Words}"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         HorizontalContentAlignment="Stretch"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.CanContentScroll="True"
+                         VirtualizingPanel.IsVirtualizing="True"
+                         VirtualizingPanel.VirtualizationMode="Recycling">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <VirtualizingStackPanel />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <ContentPresenter />
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,12"
+                                    Padding="16"
+                                    BorderBrush="{DynamicResource InputBorder}"
+                                    BorderThickness="1"
+                                    CornerRadius="6">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{DynamicResource Surface}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsArchived}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource ProgressGray}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                        <WrapPanel Margin="0,0,0,6">
+                                            <TextBlock Text="{Binding WordText}"
+                                                       FontSize="20"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource Foreground}" />
+                                            <TextBlock Text="（已归档）"
+                                                       Margin="8,4,0,0"
+                                                       FontSize="12"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource ProgressOrange}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsArchived}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </WrapPanel>
+
+                                        <TextBlock Text="{Binding Hint}"
+                                                   FontSize="14"
+                                                   Foreground="{DynamicResource Foreground}"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,0,0,8" />
+
+                                        <TextBlock Text="{Binding ScheduleText}"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource Foreground}"
+                                                   Margin="0,0,0,3" />
+
+                                        <TextBlock FontSize="12"
+                                                   Foreground="{DynamicResource Foreground}"
+                                                   TextWrapping="Wrap">
+                                            <Run Text="熟练度: " />
+                                            <Run Text="{Binding ProficiencyText}" FontWeight="Bold" />
+                                            <Run Text="  " />
+                                            <Run Text="{Binding ReviewStatsText}" />
+                                        </TextBlock>
+                                    </StackPanel>
+
+                                    <Button Grid.Column="1"
+                                            Content="{Binding ArchiveButtonText}"
+                                            Width="68"
+                                            Height="34"
+                                            VerticalAlignment="Center"
+                                            Padding="0"
+                                            Background="{DynamicResource Background}"
+                                            Foreground="{DynamicResource Foreground}"
                                             BorderBrush="{DynamicResource InputBorder}"
                                             BorderThickness="1"
-                                            CornerRadius="6">
-                                        <Border.Style>
+                                            Cursor="Hand"
+                                            Command="{Binding ToggleArchiveCommand}">
+                                        <Button.Resources>
                                             <Style TargetType="Border">
-                                                <Setter Property="Background" Value="{DynamicResource Surface}" />
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsArchived}" Value="True">
-                                                        <Setter Property="Background" Value="{DynamicResource ProgressGray}" />
-                                                    </DataTrigger>
-                                                </Style.Triggers>
+                                                <Setter Property="CornerRadius" Value="4" />
                                             </Style>
-                                        </Border.Style>
-
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-
-                                            <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                                                <WrapPanel Margin="0,0,0,6">
-                                                    <TextBlock Text="{Binding WordText}"
-                                                               FontSize="20"
-                                                               FontWeight="Bold"
-                                                               Foreground="{DynamicResource Foreground}" />
-                                                    <TextBlock Text="（已归档）"
-                                                               Margin="8,4,0,0"
-                                                               FontSize="12"
-                                                               FontWeight="Bold"
-                                                               Foreground="{DynamicResource ProgressOrange}">
-                                                        <TextBlock.Style>
-                                                            <Style TargetType="TextBlock">
-                                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding IsArchived}" Value="True">
-                                                                        <Setter Property="Visibility" Value="Visible" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </TextBlock.Style>
-                                                    </TextBlock>
-                                                </WrapPanel>
-
-                                                <TextBlock Text="{Binding Hint}"
-                                                           FontSize="14"
-                                                           Foreground="{DynamicResource Foreground}"
-                                                           TextWrapping="Wrap"
-                                                           Margin="0,0,0,8" />
-
-                                                <TextBlock Text="{Binding ScheduleText}"
-                                                           FontSize="12"
-                                                           Foreground="{DynamicResource Foreground}"
-                                                           Margin="0,0,0,3" />
-
-                                                <TextBlock FontSize="12"
-                                                           Foreground="{DynamicResource Foreground}"
-                                                           TextWrapping="Wrap">
-                                                    <Run Text="熟练度: " />
-                                                    <Run Text="{Binding ProficiencyText}" FontWeight="Bold" />
-                                                    <Run Text="  " />
-                                                    <Run Text="{Binding ReviewStatsText}" />
-                                                </TextBlock>
-                                            </StackPanel>
-
-                                            <Button Grid.Column="1"
-                                                    Content="{Binding ArchiveButtonText}"
-                                                    Width="68"
-                                                    Height="34"
-                                                    VerticalAlignment="Center"
-                                                    Padding="0"
-                                                    Background="{DynamicResource Background}"
-                                                    Foreground="{DynamicResource Foreground}"
-                                                    BorderBrush="{DynamicResource InputBorder}"
-                                                    BorderThickness="1"
-                                                    Cursor="Hand"
-                                                    Command="{Binding ToggleArchiveCommand}">
-                                                <Button.Resources>
-                                                    <Style TargetType="Border">
-                                                        <Setter Property="CornerRadius" Value="4" />
-                                                    </Style>
-                                                </Button.Resources>
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Grid>
-            </ScrollViewer>
+                                        </Button.Resources>
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
         </DockPanel>
     </Grid>
 </Page>
